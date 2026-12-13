@@ -34,7 +34,8 @@ class NeakasaM9Record:
         return self.end_time - self.start_time
 
 
-def _weight_kg(row: Mapping[str, object]) -> float | None:
+def weight_kg(row: Mapping[str, object]) -> float | None:
+    """Convert a measured or profile weight only when its unit is known."""
     weight = row.get("weight")
     unit = row.get("unit")
     if (
@@ -47,6 +48,35 @@ def _weight_kg(row: Mapping[str, object]) -> float | None:
     ):
         return None
     return MassConverter.convert(weight, unit, UnitOfMass.KILOGRAMS)
+
+
+def resolve_visit_units(
+    records: _Records,
+    profiles: _Records,
+) -> list[dict[str, object]]:
+    """Fill blank visit units from the matching profile without editing cached rows."""
+    units = {
+        str(cat["id"]).strip(): cat["unit"]
+        for cat in profiles
+        if isinstance(cat, dict)
+        and cat.get("id") is not None
+        and str(cat["id"]).strip() not in ("", "0")
+        and isinstance(cat.get("unit"), str)
+    }
+    result = []
+    for row in records:
+        if not isinstance(row, dict):
+            continue
+        unit = row.get("unit")
+        if row.get("type") == _VISIT and (
+            unit is None or (isinstance(unit, str) and not unit.strip())
+        ):
+            profile_unit = units.get(str(row.get("cat_id")).strip())
+            if profile_unit:
+                result.append({**row, "unit": profile_unit})
+                continue
+        result.append(row)
+    return result
 
 
 def _completed(
@@ -73,7 +103,7 @@ def _completed(
             or not 0 < start < end <= now
         ):
             continue
-        yield NeakasaM9Record(start, end, _weight_kg(row) if kind == _VISIT else None)
+        yield NeakasaM9Record(start, end, weight_kg(row) if kind == _VISIT else None)
 
 
 def latest_visit(

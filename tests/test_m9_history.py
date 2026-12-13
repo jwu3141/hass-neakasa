@@ -183,3 +183,48 @@ def test_missing_device_and_identity(coordinator, sensor_class) -> None:
     assert not sensor.should_poll
     coordinator.device_snapshot.return_value = None
     assert sensor.native_value is None
+
+
+def test_missing_visit_units_use_only_the_matching_profile(coordinator) -> None:
+    from custom_components.neakasa.coordinator import _build_device_snapshot
+
+    rows = [
+        _record(1, 10, 40, cat_id=1, weight=3500, unit="g"),
+        _record(1, 50, 80, cat_id=1, weight=4.1, unit=""),
+        _record(1, 90, 120, cat_id=2, weight=10),
+        _record(1, 130, 150, cat_id=3, weight=6, unit=""),
+        _record(1, 160, 180, cat_id=0, weight=5, unit=""),
+        _record(1, 190, 210, cat_id=1, weight=4, unit="invalid"),
+        _record(2, 220, 240, cat_id=1, weight=20, unit=""),
+    ]
+    profiles = [
+        {"id": "1", "name": "Miso", "unit": "kg", "weight": 4.0},
+        {"id": 2, "name": "Mochi", "unit": "lb", "weight": 9.0},
+        {"id": 0, "name": "Unknown", "unit": "kg"},
+    ]
+    snap = _build_device_snapshot(
+        "box",
+        "box",
+        {},
+        {"cat_list": profiles, "record_list": rows},
+        0,
+        product_name="Neakasa_M9",
+    )
+    assert rows[1]["unit"] == ""
+    assert "unit" not in rows[2]
+    assert [r["unit"] for r in snap.record_list] == [
+        "g",
+        "kg",
+        "lb",
+        "",
+        "",
+        "invalid",
+        "",
+    ]
+    coordinator.device_snapshot.return_value = snap
+    avg = NeakasaM9AverageWeightTodaySensor(coordinator, {}, "box")
+    assert avg.native_value == pytest.approx((3.5 + 4.1 + 4.5359237) / 3)
+    assert latest_visit(snap.record_list, cat_id=1).weight_kg is None
+    assert latest_visit(snap.record_list, cat_id=2).weight_kg == pytest.approx(
+        4.5359237
+    )

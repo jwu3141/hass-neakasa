@@ -350,7 +350,7 @@
                 "name": "Czas trwania ostatniego czyszczenia"
             },
             "m9_last_visit_weight": {
-                "name": "Masa podczas ostatniej wizyty"
+                "name": "Masa kota podczas ostatniej wizyty"
             },
             "m9_visits_today": {
                 "name": "Dzisiejsze wizyty"
@@ -359,10 +359,16 @@
                 "name": "Czas spędzony dziś w kuwecie"
             },
             "m9_average_weight_today": {
-                "name": "Średnia masa podczas dzisiejszych wizyt"
+                "name": "Średnia masa kota dzisiaj"
             },
             "m9_diagnostics": {
                 "name": "Diagnostyka urządzenia"
+            },
+            "m9_cat_weight": {
+                "name": "Masa kota · {name}"
+            },
+            "m9_profile_weight": {
+                "name": "Masa w profilu · {name}"
             }
         },
         "switch": {

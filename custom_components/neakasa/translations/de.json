@@ -350,7 +350,7 @@
                 "name": "Dauer der letzten Reinigung"
             },
             "m9_last_visit_weight": {
-                "name": "Gewicht beim letzten Besuch"
+                "name": "Katzengewicht beim letzten Besuch"
             },
             "m9_visits_today": {
                 "name": "Heutige Besuche"
@@ -359,10 +359,16 @@
                 "name": "Heutige Zeit im Katzenklo"
             },
             "m9_average_weight_today": {
-                "name": "Durchschnittsgewicht bei heutigen Besuchen"
+                "name": "Durchschnittliches Katzengewicht heute"
             },
             "m9_diagnostics": {
                 "name": "Gerätediagnose"
+            },
+            "m9_cat_weight": {
+                "name": "Katzengewicht · {name}"
+            },
+            "m9_profile_weight": {
+                "name": "Profilgewicht · {name}"
             }
         },
         "switch": {

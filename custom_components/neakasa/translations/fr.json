@@ -350,7 +350,7 @@
                 "name": "Durée du dernier nettoyage"
             },
             "m9_last_visit_weight": {
-                "name": "Poids lors de la dernière visite"
+                "name": "Poids du chat lors de la dernière visite"
             },
             "m9_visits_today": {
                 "name": "Visites aujourd’hui"
@@ -359,10 +359,16 @@
                 "name": "Temps passé dans la litière aujourd’hui"
             },
             "m9_average_weight_today": {
-                "name": "Poids moyen lors des visites d’aujourd’hui"
+                "name": "Poids moyen du chat aujourd’hui"
             },
             "m9_diagnostics": {
                 "name": "Diagnostic de l’appareil"
+            },
+            "m9_cat_weight": {
+                "name": "Poids du chat · {name}"
+            },
+            "m9_profile_weight": {
+                "name": "Poids du profil · {name}"
             }
         },
         "switch": {

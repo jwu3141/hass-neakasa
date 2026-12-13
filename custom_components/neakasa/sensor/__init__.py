@@ -39,6 +39,7 @@ from .m9_angle import NeakasaM9AngleSensor
 from .m9_average_weight_today import NeakasaM9AverageWeightTodaySensor
 from .m9_bin_weight import NeakasaM9BinWeightSensor
 from .m9_carbon_days import NeakasaM9CarbonDaysSensor
+from .m9_cat_weight import NeakasaM9CatWeightSensor
 from .m9_clean_level import NeakasaM9CleanLevelSensor
 from .m9_clean_strategy import NeakasaM9CleanStrategySensor
 from .m9_clean_time import NeakasaM9CleanTimeSensor
@@ -49,6 +50,7 @@ from .m9_last_clean import NeakasaM9LastCleanSensor
 from .m9_last_clean_duration import NeakasaM9LastCleanDurationSensor
 from .m9_last_visit_weight import NeakasaM9LastVisitWeightSensor
 from .m9_machine_weight import NeakasaM9MachineWeightSensor
+from .m9_profile_weight import NeakasaM9ProfileWeightSensor
 from .m9_status import NeakasaM9StatusSensor
 from .m9_stool_weight import NeakasaM9StoolWeightSensor
 from .m9_visit_duration_today import NeakasaM9VisitDurationTodaySensor
@@ -101,6 +103,7 @@ async def async_setup_entry(
     account_id = f"account:{config_entry.entry_id}"
 
     _seen_iot_ids: set[str] = set()
+    _seen_cats: set[tuple[str, str]] = set()
     _account_added = False
 
     @callback
@@ -123,9 +126,8 @@ async def async_setup_entry(
                 ),
             )
         for iot_id, snap in coordinator.data.items():
-            if iot_id in _seen_iot_ids:
+            if iot_id in _seen_iot_ids and not snap.is_m9:
                 continue
-            _seen_iot_ids.add(iot_id)
             device_info = DeviceInfo(
                 name=snap.display_name,
                 model=snap.model,
@@ -135,12 +137,29 @@ async def async_setup_entry(
             if snap.is_m9:
                 device_info["sw_version"] = snap.firmware_version
                 device_info["hw_version"] = snap.hardware_version
+                # The first M9 records may predate any registered profiles.
+                for cat in snap.cat_list:
+                    cat_id = str(cat["id"]).strip()
+                    if (iot_id, cat_id) in _seen_cats:
+                        continue
+                    _seen_cats.add((iot_id, cat_id))
+                    entities.extend(
+                        cls(coordinator, device_info, iot_id, cat["name"], cat_id)
+                        for cls in (
+                            NeakasaM9CatWeightSensor,
+                            NeakasaM9ProfileWeightSensor,
+                        )
+                    )
+                if iot_id in _seen_iot_ids:
+                    continue
+            _seen_iot_ids.add(iot_id)
             entities.append(NeakasaLabelSensor(coordinator, device_info, iot_id))
             if snap.is_m9:
                 entities.extend(
                     cls(coordinator, device_info, iot_id) for cls in _M9_SENSORS
                 )
-            elif snap.category_key == "petFeeder":
+                continue
+            if snap.category_key == "petFeeder":
                 entities.extend(
                     [
                         NeakasaFoodLevelSensor(coordinator, device_info, iot_id),
@@ -168,18 +187,17 @@ async def async_setup_entry(
                     ]
                 )
                 continue
-            else:
-                entities.extend(
-                    [
-                        NeakasaSandPercentSensor(coordinator, device_info, iot_id),
-                        NeakasaWifiRssiSensor(coordinator, device_info, iot_id),
-                        NeakasaStayTimeSensor(coordinator, device_info, iot_id),
-                        NeakasaLastUsageSensor(coordinator, device_info, iot_id),
-                        NeakasaBucketStatusSensor(coordinator, device_info, iot_id),
-                        NeakasaSandLevelStateSensor(coordinator, device_info, iot_id),
-                        NeakasaBinStateSensor(coordinator, device_info, iot_id),
-                    ]
-                )
+            entities.extend(
+                [
+                    NeakasaSandPercentSensor(coordinator, device_info, iot_id),
+                    NeakasaWifiRssiSensor(coordinator, device_info, iot_id),
+                    NeakasaStayTimeSensor(coordinator, device_info, iot_id),
+                    NeakasaLastUsageSensor(coordinator, device_info, iot_id),
+                    NeakasaBucketStatusSensor(coordinator, device_info, iot_id),
+                    NeakasaSandLevelStateSensor(coordinator, device_info, iot_id),
+                    NeakasaBinStateSensor(coordinator, device_info, iot_id),
+                ]
+            )
             entities.extend(
                 NeakasaCatWeightSensor(
                     coordinator,

@@ -350,7 +350,7 @@
                 "name": "Last clean duration"
             },
             "m9_last_visit_weight": {
-                "name": "Last visit weight"
+                "name": "Cat weight at last visit"
             },
             "m9_visits_today": {
                 "name": "Visits today"
@@ -359,10 +359,16 @@
                 "name": "Time in litter box today"
             },
             "m9_average_weight_today": {
-                "name": "Average visit weight today"
+                "name": "Average cat weight today"
             },
             "m9_diagnostics": {
                 "name": "Device diagnostics"
+            },
+            "m9_cat_weight": {
+                "name": "Cat weight · {name}"
+            },
+            "m9_profile_weight": {
+                "name": "Profile weight · {name}"
             }
         },
         "switch": {

@@ -163,8 +163,8 @@ If you installed a beta, some of this you already have.
 
 For this fork's M9 build, [install this fork through HACS](#installing-the-m9-build).
 Home Assistant discovers the box by its product name or product key. An account
-can contain M1, M9 and Riko devices together. The M9 has **40 entities** plus a
-weight sensor per named cat profile. Two more entities belong to the account.
+can contain M1, M9 and Riko devices together. The M9 has **40 entities** plus two
+weight sensors per named cat profile. Two more entities belong to the account.
 
 | Group | What appears on the M9 device |
 |---|---|
@@ -196,7 +196,15 @@ and engineering thresholds have no write controls.
   return to idle and after 30 minutes on the next poll. Today's figures use
   Home Assistant's time zone. **Visits today** includes a `visits` attribute
   with the latest 50 visits today, Unix start and end seconds, duration and kg.
-  **Last visit weight** works without registered cats.
+  **Cat weight at last visit** works without registered cats when a visit
+  includes its own unit. **Average cat weight today** includes all valid
+  measurements across the box.
+* **Cat weight · Miso** shows the latest completed visit assigned to Miso.
+  **Profile weight · Miso** shows the reference weight saved in the app.
+  Each profile gets its own pair of sensors when it appears in the records.
+  If a visit omits the unit, the integration uses that cat's profile unit.
+  A visit with no known unit stays unknown. The profile weight never fills
+  in a missing scale reading. Existing weight sensors keep their entity IDs.
 * The Singapore M9 returned 37 properties. **Device diagnostics** uses the
   reboot reason code as its state. Its `properties` attribute includes 34 of
   those fields, including cleaning and quiet hours, thresholds, scale factors

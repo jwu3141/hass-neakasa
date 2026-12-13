@@ -39,7 +39,7 @@ from .exceptions import (
     NeakasaApiClientSessionExpiredError,
 )
 from .log_redact import device_label, entry_label, redact_text
-from .m9_history import latest_visit
+from .m9_history import latest_visit, resolve_visit_units
 from .value_cacher import ValueCacher
 
 if TYPE_CHECKING:
@@ -631,7 +631,8 @@ def _build_m9_snapshot(
     config = obj("cleanConfig")
     dnd = obj("DND_Mode")
     info = obj("deviceMsg")
-    rows = [r for r in _to_list(records.get("record_list")) if isinstance(r, dict)]
+    profiles = _to_list(records.get("cat_list"))
+    rows = resolve_visit_units(_to_list(records.get("record_list")), profiles)
     visit = latest_visit(rows)
     signal = obj("NetWorkStatus").get("WIFI_RSSI")
     return NeakasaDeviceSnapshot(
@@ -657,8 +658,11 @@ def _build_m9_snapshot(
         record_list=rows,
         cat_list=[
             cat
-            for cat in _to_list(records.get("cat_list"))
-            if isinstance(cat, dict) and cat.get("name") and cat.get("id") is not None
+            for cat in profiles
+            if isinstance(cat, dict)
+            and cat.get("name")
+            and cat.get("id") is not None
+            and str(cat["id"]).strip() not in ("", "0")
         ],
         last_use=visit.end_time * 1000 if visit else 0,
         stay_time=visit.duration if visit else None,

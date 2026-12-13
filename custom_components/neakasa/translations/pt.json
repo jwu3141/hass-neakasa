@@ -350,7 +350,7 @@
                 "name": "Duração da última limpeza"
             },
             "m9_last_visit_weight": {
-                "name": "Peso na última visita"
+                "name": "Peso do gato na última visita"
             },
             "m9_visits_today": {
                 "name": "Visitas de hoje"
@@ -359,10 +359,16 @@
                 "name": "Tempo na caixa de areia hoje"
             },
             "m9_average_weight_today": {
-                "name": "Peso médio nas visitas de hoje"
+                "name": "Peso médio do gato hoje"
             },
             "m9_diagnostics": {
                 "name": "Diagnóstico do dispositivo"
+            },
+            "m9_cat_weight": {
+                "name": "Peso do gato · {name}"
+            },
+            "m9_profile_weight": {
+                "name": "Peso no perfil · {name}"
             }
         },
         "switch": {
