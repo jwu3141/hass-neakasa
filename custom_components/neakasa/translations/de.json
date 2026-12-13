@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Futterbehälter wurde gereinigt"
+            },
+            "stop_clean": {
+                "name": "Reinigung stoppen"
+            },
+            "stop_level": {
+                "name": "Glätten stoppen"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Napf eingesetzt"
+            },
+            "m9_online": {
+                "name": "Mit der Cloud verbunden"
+            },
+            "m9_occupied": {
+                "name": "Tier erkannt"
+            },
+            "m9_bin_present": {
+                "name": "Abfallbehälter eingesetzt"
+            },
+            "m9_problem": {
+                "name": "Gerätestörung"
+            },
+            "m9_cleaning": {
+                "name": "Reinigung"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "Lädt",
                     "in_use": "In Betrieb"
                 }
+            },
+            "m9_status": {
+                "name": "Betriebszustand",
+                "state": {
+                    "idle": "Bereit",
+                    "returning_home": "Rückkehr in die Ausgangsposition",
+                    "leveling": "Glätten",
+                    "cleaning": "Reinigung",
+                    "emptying": "Streu wird entleert",
+                    "cat_present": "Katze anwesend",
+                    "paused": "Pausiert",
+                    "fault": "Störung",
+                    "weight_recovery": "Gewichtsstabilisierung",
+                    "animal_detected": "Tier erkannt",
+                    "initializing": "Initialisierung",
+                    "powered_off": "Ausgeschaltet"
+                }
+            },
+            "m9_error": {
+                "name": "Aktueller Fehler",
+                "state": {
+                    "normal": "Kein Fehler",
+                    "motor_stalled": "Motor blockiert",
+                    "motor_pulse": "Motorimpuls fehlt",
+                    "hall_sensor": "Fehler am Magneten oder Hallsensor",
+                    "machine_scale": "Fehler an der Gerätewaage",
+                    "bin_scale": "Fehler an der Waage des Abfallbehälters",
+                    "coprocessor": "Kommunikationsfehler mit dem Koprozessor",
+                    "bin_overload": "Abfallbehälter überlastet",
+                    "machine_overload": "Gerät überlastet",
+                    "chamber_missing": "Streukammer falsch eingesetzt",
+                    "bin_missing": "Abfallbehälter falsch eingesetzt",
+                    "relay": "Relaisfehler",
+                    "provisioning": "Einrichtung unvollständig",
+                    "factory_setup": "Werkseitige Einrichtung unvollständig",
+                    "machine_calibration": "Kalibrierfehler am Gerät",
+                    "machine_uncalibrated": "Kalibrierung des Geräts unvollständig",
+                    "bin_uncalibrated": "Kalibrierung des Abfallbehälters unvollständig",
+                    "bin_calibration": "Kalibrierfehler am Abfallbehälter",
+                    "animal_detected": "Tier erkannt"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Gerätegewicht (Rohwert)"
+            },
+            "m9_bin_weight": {
+                "name": "Gewicht des Abfallbehälters (Rohwert)"
+            },
+            "m9_carbon_days": {
+                "name": "Restlaufzeit des Aktivkohlefilters in Tagen"
+            },
+            "m9_clean_level": {
+                "name": "Reinigungsintensität"
+            },
+            "m9_clean_time": {
+                "name": "Eingestellte Reinigungszeit (Rohwert)"
+            },
+            "m9_clean_strategy": {
+                "name": "Reinigungsplan",
+                "state": {
+                    "smart": "Intelligent",
+                    "periodic": "In regelmäßigen Abständen"
+                }
+            },
+            "m9_angle": {
+                "name": "Glättungswinkel (Rohwert)"
+            },
+            "m9_infrared": {
+                "name": "Messwert des Infrarotsensors"
+            },
+            "m9_stool_weight": {
+                "name": "Letztes Kotgewicht (Rohwert)"
+            },
+            "m9_last_clean": {
+                "name": "Letzte Reinigung"
+            },
+            "m9_last_clean_duration": {
+                "name": "Dauer der letzten Reinigung"
+            },
+            "m9_last_visit_weight": {
+                "name": "Gewicht beim letzten Besuch"
+            },
+            "m9_visits_today": {
+                "name": "Heutige Besuche"
+            },
+            "m9_visit_duration_today": {
+                "name": "Heutige Zeit im Katzenklo"
+            },
+            "m9_average_weight_today": {
+                "name": "Durchschnittsgewicht bei heutigen Besuchen"
+            },
+            "m9_diagnostics": {
+                "name": "Gerätediagnose"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "Bitte nicht stören"
+            },
+            "toilet_reminder": {
+                "name": "Besuchserinnerungen"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Art der Standby-Anzeige"
+            },
+            "cleaning_mode": {
+                "name": "Reinigungsmodus",
+                "state": {
+                    "manual": "Manuell",
+                    "automatic": "Automatisch",
+                    "kitten": "Kätzchen"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Benutzerdefinierte Nachricht der Standby-Anzeige"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "Der M9 konnte die Verfügbarkeit dieser Aktion nicht bestätigen. Prüfe die Verbindung, die Streukammer, den Abfallbehälter und die Geräteeinstellungen."
         }
     }
 }

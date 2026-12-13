@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Pojemnik na karmę został wyczyszczony"
+            },
+            "stop_clean": {
+                "name": "Zatrzymaj czyszczenie"
+            },
+            "stop_level": {
+                "name": "Zatrzymaj poziomowanie"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Miska na miejscu"
+            },
+            "m9_online": {
+                "name": "Połączenie z chmurą"
+            },
+            "m9_occupied": {
+                "name": "Wykryto zwierzę"
+            },
+            "m9_bin_present": {
+                "name": "Pojemnik na odpady na miejscu"
+            },
+            "m9_problem": {
+                "name": "Usterka urządzenia"
+            },
+            "m9_cleaning": {
+                "name": "Czyszczenie"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "Ładowanie",
                     "in_use": "W użyciu"
                 }
+            },
+            "m9_status": {
+                "name": "Stan pracy",
+                "state": {
+                    "idle": "Bezczynność",
+                    "returning_home": "Powrót do pozycji wyjściowej",
+                    "leveling": "Poziomowanie",
+                    "cleaning": "Czyszczenie",
+                    "emptying": "Wysypywanie żwirku",
+                    "cat_present": "Kot w kuwecie",
+                    "paused": "Wstrzymano",
+                    "fault": "Usterka",
+                    "weight_recovery": "Stabilizacja masy",
+                    "animal_detected": "Wykryto zwierzę",
+                    "initializing": "Inicjalizacja",
+                    "powered_off": "Wyłączono"
+                }
+            },
+            "m9_error": {
+                "name": "Bieżący błąd",
+                "state": {
+                    "normal": "Brak błędów",
+                    "motor_stalled": "Silnik zablokowany",
+                    "motor_pulse": "Brak impulsu silnika",
+                    "hall_sensor": "Usterka magnesu lub czujnika Halla",
+                    "machine_scale": "Usterka wagi urządzenia",
+                    "bin_scale": "Usterka wagi pojemnika na odpady",
+                    "coprocessor": "Błąd komunikacji z koprocesorem",
+                    "bin_overload": "Pojemnik na odpady przeciążony",
+                    "machine_overload": "Urządzenie przeciążone",
+                    "chamber_missing": "Komora ze żwirkiem w niewłaściwej pozycji",
+                    "bin_missing": "Pojemnik na odpady w niewłaściwej pozycji",
+                    "relay": "Usterka przekaźnika",
+                    "provisioning": "Nieukończona konfiguracja wstępna",
+                    "factory_setup": "Nieukończona konfiguracja fabryczna",
+                    "machine_calibration": "Błąd kalibracji urządzenia",
+                    "machine_uncalibrated": "Nieukończona kalibracja urządzenia",
+                    "bin_uncalibrated": "Nieukończona kalibracja pojemnika na odpady",
+                    "bin_calibration": "Błąd kalibracji pojemnika na odpady",
+                    "animal_detected": "Wykryto zwierzę"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Masa urządzenia (wartość surowa)"
+            },
+            "m9_bin_weight": {
+                "name": "Masa pojemnika na odpady (wartość surowa)"
+            },
+            "m9_carbon_days": {
+                "name": "Pozostałe dni pracy filtra węglowego"
+            },
+            "m9_clean_level": {
+                "name": "Intensywność czyszczenia"
+            },
+            "m9_clean_time": {
+                "name": "Ustawiony czas czyszczenia (wartość surowa)"
+            },
+            "m9_clean_strategy": {
+                "name": "Harmonogram czyszczenia",
+                "state": {
+                    "smart": "Inteligentny",
+                    "periodic": "Okresowy"
+                }
+            },
+            "m9_angle": {
+                "name": "Kąt poziomowania (wartość surowa)"
+            },
+            "m9_infrared": {
+                "name": "Odczyt czujnika podczerwieni"
+            },
+            "m9_stool_weight": {
+                "name": "Ostatnia masa kału (wartość surowa)"
+            },
+            "m9_last_clean": {
+                "name": "Ostatnie czyszczenie"
+            },
+            "m9_last_clean_duration": {
+                "name": "Czas trwania ostatniego czyszczenia"
+            },
+            "m9_last_visit_weight": {
+                "name": "Masa podczas ostatniej wizyty"
+            },
+            "m9_visits_today": {
+                "name": "Dzisiejsze wizyty"
+            },
+            "m9_visit_duration_today": {
+                "name": "Czas spędzony dziś w kuwecie"
+            },
+            "m9_average_weight_today": {
+                "name": "Średnia masa podczas dzisiejszych wizyt"
+            },
+            "m9_diagnostics": {
+                "name": "Diagnostyka urządzenia"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "Nie przeszkadzać"
+            },
+            "toilet_reminder": {
+                "name": "Przypomnienia o wizytach"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Rodzaj ekranu gotowości"
+            },
+            "cleaning_mode": {
+                "name": "Tryb czyszczenia",
+                "state": {
+                    "manual": "Ręczny",
+                    "automatic": "Automatyczny",
+                    "kitten": "Dla kociąt"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Własna wiadomość na ekranie gotowości"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "Urządzenie M9 nie mogło potwierdzić dostępności tej czynności. Sprawdź połączenie, komorę ze żwirkiem, pojemnik na odpady i ustawienia urządzenia."
         }
     }
 }

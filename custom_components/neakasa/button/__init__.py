@@ -27,11 +27,15 @@ from .clean import NeakasaCleanButton
 # )  # noqa: ERA001
 from .feed_now import NeakasaFeedNowButton
 from .level import NeakasaLevelButton
+from .m9_clean import NeakasaM9CleanButton
+from .m9_level import NeakasaM9LevelButton
 from .mark_food_bin_clean import NeakasaMarkFoodBinCleanButton
 from .mark_water_bin_clean import NeakasaMarkWaterBinCleanButton
 from .refresh_data import NeakasaRefreshDataButton
 from .reset_bowl_scale import NeakasaResetBowlScaleButton
 from .reset_desiccant import NeakasaResetDesiccantButton
+from .stop_clean import NeakasaStopCleanButton
+from .stop_level import NeakasaStopLevelButton
 
 
 async def async_setup_entry(
@@ -74,7 +78,7 @@ async def async_setup_entry(
             _seen_iot_ids.add(iot_id)
             device_info = DeviceInfo(
                 name=snap.display_name,
-                model=snap.product_key or None,
+                model=snap.model,
                 manufacturer="Neakasa",
                 identifiers={(DOMAIN, iot_id)},
             )
@@ -102,6 +106,16 @@ async def async_setup_entry(
                             coordinator, device_info, iot_id
                         ),
                         NeakasaMarkFoodBinCleanButton(coordinator, device_info, iot_id),
+                    ]
+                )
+                continue
+            if snap.is_m9 is True:
+                entities.extend(
+                    [
+                        NeakasaM9CleanButton(coordinator, device_info, iot_id),
+                        NeakasaStopCleanButton(coordinator, device_info, iot_id),
+                        NeakasaM9LevelButton(coordinator, device_info, iot_id),
+                        NeakasaStopLevelButton(coordinator, device_info, iot_id),
                     ]
                 )
                 continue

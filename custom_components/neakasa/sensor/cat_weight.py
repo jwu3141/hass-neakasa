@@ -12,6 +12,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from ..base_entity import write_state_if_changed
 from ..coordinator import NeakasaCoordinator, NeakasaDeviceSnapshot
+from ..m9_history import latest_visit
 
 if TYPE_CHECKING:
     from homeassistant.helpers.device_registry import DeviceInfo
@@ -71,6 +72,10 @@ class NeakasaCatWeightSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity
     @property
     def native_value(self) -> float | None:
         """Return the latest weight, or None when there is no recent record."""
+        snap = self._snap
+        if snap and snap.is_m9:
+            visit = latest_visit(snap.record_list, cat_id=self._cat_id)
+            return visit.weight_kg if visit else None
         records = self._records
         if not records:
             # The cloud only returns recent records, so a cat that has not used the box
@@ -81,6 +86,15 @@ class NeakasaCatWeightSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity
     @property
     def extra_state_attributes(self) -> dict:
         """Return additional state attributes for the cat."""
+        snap = self._snap
+        if snap and snap.is_m9:
+            visit = latest_visit(snap.record_list, cat_id=self._cat_id)
+            if not visit:
+                return {}
+            return {
+                "start_time": datetime.fromtimestamp(visit.start_time, tz=UTC),
+                "end_time": datetime.fromtimestamp(visit.end_time, tz=UTC),
+            }
         records = self._records
         if not records:
             return {}

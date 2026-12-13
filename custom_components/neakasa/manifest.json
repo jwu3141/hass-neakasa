@@ -3,7 +3,7 @@
   "name": "Neakasa",
   "codeowners": ["@tabascoz"],
   "config_flow": true,
-  "documentation": "https://github.com/tabascoz/hass-neakasa",
+  "documentation": "https://github.com/jwu3141/hass-neakasa",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/tabascoz/hass-neakasa/issues",
   "requirements": [],

@@ -18,7 +18,22 @@ from ..const import DOMAIN
 from .bin_full import NeakasaBinFullBinarySensor
 from .bowl_in_place import NeakasaBowlInPlaceBinarySensor
 from .cover_absent import NeakasaCoverAbsentBinarySensor
+from .m9_bin_full import NeakasaM9BinFullBinarySensor
+from .m9_bin_present import NeakasaM9BinPresentBinarySensor
+from .m9_cleaning import NeakasaM9CleaningBinarySensor
+from .m9_occupied import NeakasaM9OccupiedBinarySensor
+from .m9_online import NeakasaM9OnlineBinarySensor
+from .m9_problem import NeakasaM9ProblemBinarySensor
 from .serving_food import NeakasaServingFoodBinarySensor
+
+_M9_SENSORS = (
+    NeakasaM9BinFullBinarySensor,
+    NeakasaM9BinPresentBinarySensor,
+    NeakasaM9CleaningBinarySensor,
+    NeakasaM9OccupiedBinarySensor,
+    NeakasaM9OnlineBinarySensor,
+    NeakasaM9ProblemBinarySensor,
+)
 
 
 async def async_setup_entry(
@@ -41,10 +56,15 @@ async def async_setup_entry(
             _seen_iot_ids.add(iot_id)
             device_info = DeviceInfo(
                 name=snap.display_name,
-                model=snap.product_key or None,
+                model=snap.model,
                 manufacturer="Neakasa",
                 identifiers={(DOMAIN, iot_id)},
             )
+            if snap.is_m9:
+                entities.extend(
+                    cls(coordinator, device_info, iot_id) for cls in _M9_SENSORS
+                )
+                continue
             if snap.category_key == "petFeeder":
                 entities.extend(
                     [

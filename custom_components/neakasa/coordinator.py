@@ -13,6 +13,7 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util.dt import as_timestamp, start_of_local_day
 
+from . import m9
 from .api_manager import clear_shared_api, force_reconnect_api, get_shared_api
 from .const import (
     _LOGGER,
@@ -38,6 +39,7 @@ from .exceptions import (
     NeakasaApiClientSessionExpiredError,
 )
 from .log_redact import device_label, entry_label, redact_text
+from .m9_history import latest_visit
 from .value_cacher import ValueCacher
 
 if TYPE_CHECKING:
@@ -184,14 +186,14 @@ class NeakasaDeviceSnapshot:
     bucket_status: int
     room_of_bin: int
     young_cat_mode: bool
-    child_lock: bool
+    child_lock: bool | None
     auto_bury: bool
-    auto_level: bool
-    silent_mode: bool
-    wifi_rssi: int
+    auto_level: bool | None
+    silent_mode: bool | None
+    wifi_rssi: int | None
     auto_force_init: bool
     b_intrpt_range_det: bool
-    stay_time: int
+    stay_time: int | None
     last_use: int
     label: str = ""
     cat_list: list[dict[str, Any]] = field(default_factory=list)
@@ -246,6 +248,17 @@ class NeakasaDeviceSnapshot:
     meals_today: int | None = None
     meal_times: tuple[int, ...] = ()
     device_serial: str = ""
+
+    is_m9: bool = False
+    m9: dict[str, Any] = field(default_factory=dict, repr=False)
+    toilet_reminder: bool | None = None
+    online: bool | None = None
+    toilet_event: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def model(self) -> str | None:
+        """Return the retail name for the M9 and preserve other registry models."""
+        return "M9" if self.is_m9 else self.product_key or None
 
     def _resolved_name(self) -> tuple[str, str]:
         """
@@ -520,6 +533,7 @@ def _build_device_snapshot(
     *,
     category_key: str = "CatLitter",
     product_key: str = "",
+    product_name: str = "",
     label: str = "",
     live: Any = None,
     live_asked_at: str | None = None,
@@ -544,6 +558,11 @@ def _build_device_snapshot(
             records,
             live,
             live_asked_at,
+        )
+
+    if category_key == "CatLitter" and m9.matches(product_name, product_key):
+        return _build_m9_snapshot(
+            iot_id, device_name, product_key, label, devicedata, records
         )
 
     sand = _property_value(devicedata, "Sand", {})
@@ -591,6 +610,66 @@ def _build_device_snapshot(
         last_use=new_last_use,
         cat_list=_to_list(records.get("cat_list")),
         record_list=_to_list(records.get("record_list")),
+    )
+
+
+def _build_m9_snapshot(
+    iot_id: str,
+    device_name: str,
+    product_key: str,
+    label: str,
+    props: dict[str, Any],
+    records: dict[str, Any],
+) -> NeakasaDeviceSnapshot:
+    """Read M9 properties and derive visits from history, never from M1 defaults."""
+    _log_missing_property_keys(iot_id, props, m9.EXPECTED)
+
+    def obj(key: str) -> dict[str, Any]:
+        value = _property_value(props, key)
+        return value if isinstance(value, dict) else {}
+
+    config = obj("cleanConfig")
+    dnd = obj("DND_Mode")
+    info = obj("deviceMsg")
+    rows = [r for r in _to_list(records.get("record_list")) if isinstance(r, dict)]
+    visit = latest_visit(rows)
+    signal = obj("NetWorkStatus").get("WIFI_RSSI")
+    return NeakasaDeviceSnapshot(
+        iot_id=iot_id,
+        device_name=device_name,
+        device_serial=device_name,
+        product_key=product_key,
+        category_key="CatLitter",
+        label=label,
+        is_m9=True,
+        m9=props,
+        firmware_version=info.get("swVersion"),
+        hardware_version=info.get("hwVersion"),
+        wifi_rssi=signal if type(signal) is int else m9.integer(props, "rssi"),
+        clean_cfg=config,
+        young_cat_mode=config.get("cleanType") == m9.KITTEN,
+        dnd_cfg=dnd,
+        dnd_active=m9.flag(dnd.get("active")),
+        toilet_reminder=m9.flag(m9.integer(props, "bToiletReminder")),
+        child_lock=m9.flag(m9.integer(props, "childLockOnOff")),
+        silent_mode=m9.flag(m9.integer(props, "silentMode")),
+        auto_level=m9.flag(m9.integer(props, "autoLevel")),
+        record_list=rows,
+        cat_list=[
+            cat
+            for cat in _to_list(records.get("cat_list"))
+            if isinstance(cat, dict) and cat.get("name") and cat.get("id") is not None
+        ],
+        last_use=visit.end_time * 1000 if visit else 0,
+        stay_time=visit.duration if visit else None,
+        bin_full=m9.integer(props, "trashCanUsage") == 1,
+        auto_bury=False,
+        auto_force_init=False,
+        b_intrpt_range_det=False,
+        sand_level_percent=0,
+        sand_level_state=0,
+        bucket_status=0,
+        room_of_bin=0,
     )
 
 
@@ -766,6 +845,7 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
     """Coordinator that fetches all Neakasa devices under one account."""
 
     _SNAP_TO_WIRE: ClassVar[dict[str, str]] = {
+        "toilet_reminder": "bToiletReminder",
         "young_cat_mode": "youngCatMode",
         "child_lock": "childLockOnOff",
         "auto_bury": "autoBury",
@@ -798,6 +878,7 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
     NESTED_WRITES: ClassVar[frozenset[str]] = frozenset(
         {
             "cleanCfg",
+            "cleanConfig",
             "deepCleanCfg",
             "freshMgrCfg",
             "defFdCfg",
@@ -862,6 +943,7 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
         self._records_caches: dict[str, ValueCacher] = {}
         self._properties_caches: dict[str, ValueCacher] = {}
         self._records_when: dict[str, int] = {}
+        self._m9_events: dict[str, dict[str, Any]] = {}
         self._last_use_dates: dict[str, int] = {}
         self._device_names: dict[str, str] = {}
         self._device_meta: dict[str, dict[str, str]] = {}
@@ -1089,11 +1171,12 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
             devicedata = await self._get_properties(iot_id, client)
             if not isinstance(devicedata, dict):
                 devicedata = {}
-            expected = (
-                CATLITTER_EXPECTED_KEYS
-                if snap.category_key != "petFeeder"
-                else PETFEEDER_EXPECTED_KEYS
-            )
+            if snap.category_key == "petFeeder":
+                expected = PETFEEDER_EXPECTED_KEYS
+            elif snap.is_m9:
+                expected = m9.EXPECTED
+            else:
+                expected = CATLITTER_EXPECTED_KEYS
             missing = [key for key in expected if key not in devicedata]
             label = device_label(iot_id)
             devices[label] = {
@@ -1134,13 +1217,25 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
         client = await self._get_client()
         wire_key = self._SNAP_TO_WIRE.get(key, key)
         snap = self.data.get(iot_id) if self.data else None
+        if snap is None and self._is_m9(iot_id):
+            raise m9.unavailable()
+        is_m9 = snap is not None and snap.is_m9
+        if is_m9 and key == "clean_cfg":
+            wire_key = "cleanConfig"
         payload = value
         if isinstance(value, dict) and wire_key in self.NESTED_WRITES:
-            fresh = await self._get_properties(iot_id, client)
+            # The read cache can fall back to old data after a network error.
+            fresh = (
+                await client.get_device_properties(iot_id)
+                if is_m9
+                else await self._get_properties(iot_id, client)
+            )
             stated = _property_value(fresh, wire_key, {})
             if not isinstance(stated, dict):
                 stated = {}
-            if stated:
+            if is_m9:
+                payload = m9.merge_config(wire_key, stated, value)
+            elif stated:
                 stale = getattr(snap, key, None) if snap is not None else None
                 payload = dict(stated)
                 for field, field_value in value.items():
@@ -1154,11 +1249,23 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
         await client.set_device_properties(iot_id, {wire_key: payload})
         if snap is None:
             return
-        setattr(snap, key, payload if isinstance(payload, dict) else value)
-        if isinstance(payload, dict):
-            self._note_written_config(snap, key, payload)
+        self._apply_written_property(snap, key, payload)
         self._mark_state_changed(iot_id)
         self.async_set_updated_data(self.data)
+
+    def _apply_written_property(
+        self, snap: NeakasaDeviceSnapshot, key: str, payload: Any
+    ) -> None:
+        if snap.is_m9:
+            if key == "dnd_cfg":
+                snap.dnd_active = m9.flag(payload["active"])
+            elif key == "clean_cfg":
+                snap.young_cat_mode = payload["cleanType"] == m9.KITTEN
+            else:
+                payload = bool(payload)
+        setattr(snap, key, payload)
+        if isinstance(payload, dict):
+            self._note_written_config(snap, key, payload)
 
     def _note_written_config(
         self,
@@ -1194,6 +1301,13 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
     async def invoke_service(self, iot_id: str, service: str) -> None:
         """Invoke a device service (clean or level)."""
         client = await self._get_client()
+        snap = self.device_snapshot(iot_id)
+        if snap is None and self._is_m9(iot_id):
+            raise m9.unavailable()
+        if snap is not None and snap.is_m9:
+            await m9.invoke(client, iot_id, service)
+            await self.async_request_refresh()
+            return
         match service:
             case "clean":
                 await client.clean_now(iot_id)
@@ -1605,6 +1719,8 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
                     "product_key": d.get("productKey", ""),
                     "label": d.get("nickName", ""),
                 }
+                if d.get("productName"):
+                    self._device_meta[iot_id]["product_name"] = d["productName"]
                 matched.append(d)
         return matched
 
@@ -1616,24 +1732,28 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
         """Return whether the discovered model for *iot_id* is a Riko feeder."""
         return self._device_meta.get(iot_id, {}).get("category_key") == "petFeeder"
 
+    def _is_m9(self, iot_id: str) -> bool:
+        meta = self._device_meta.get(iot_id, {})
+        return meta.get("category_key") == "CatLitter" and m9.matches(
+            meta.get("product_name", ""), meta.get("product_key", "")
+        )
+
     def _cache_for(self, iot_id: str) -> tuple[ValueCacher, ValueCacher]:
         """
         Return (records_cache, properties_cache) for *iot_id*.
 
-        Records are only re-read when the device reports a new last-use, which
-        is the one thing that can mean a new record exists: the cache is never
-        stale on its own, so no scan is spent asking for records that cannot
-        have changed. A pet feeder states no such signal for its meals, so its
-        read is bounded by the ceiling in the constant above instead. Properties
-        always re-read, so the device values follow the scan interval.
+        The M1 reports a last-use timestamp. The M9 stamps its return to
+        idle instead and has a 30-minute fallback for delayed cloud records.
+        The feeder uses a separate meal interval. Properties follow each scan.
         """
         if iot_id not in self._records_caches:
+            interval = None
+            if self._is_m9(iot_id):
+                interval = timedelta(minutes=30)
+            elif self._is_pet_feeder(iot_id):
+                interval = timedelta(hours=FEEDER_RECORDS_REFRESH_HOURS)
             self._records_caches[iot_id] = ValueCacher(
-                refresh_after=(
-                    timedelta(hours=FEEDER_RECORDS_REFRESH_HOURS)
-                    if self._is_pet_feeder(iot_id)
-                    else None
-                ),
+                refresh_after=interval,
                 discard_after=timedelta(hours=4),
             )
         if iot_id not in self._properties_caches:
@@ -1705,6 +1825,15 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
                 if held is None:
                     raise
                 return held
+            if self._is_m9(iot_id):
+                try:
+                    events = await api_client.get_device_events(iot_id)
+                except NeakasaApiClientError:
+                    events = []
+                self._m9_events[iot_id] = next(
+                    (dict(e) for e in events if e.get("identifier") == "toiletEvent"),
+                    {},
+                )
             self._records_when[iot_id] = int(time.time())
             self._note_presented("records")
             return records
@@ -1786,6 +1915,25 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
             live, live_asked_at = await self._read_live_scale(iot_id, client)
 
         new_last_use = _get_last_use_date(devicedata)
+        online = None
+        if self._is_m9(iot_id):
+            api_client = client if client is not None else await self._get_client()
+            try:
+                status = await api_client.get_device_status(iot_id)
+            except NeakasaApiClientCommunicationError:
+                status = {}
+            code = status.get("status")
+            if type(code) is int and code in (0, 1, 3, 8):
+                online = code == m9.ONLINE
+            # The M9 has no catLeft. Its return to idle is stamped even when
+            # the entire visit or cleaning happened between two polls.
+            if (
+                isinstance(devicedata, dict)
+                and m9.integer(devicedata, "deviceServiceMode") == m9.IDLE
+            ):
+                new_last_use = _to_int(devicedata["deviceServiceMode"].get("time"))
+            else:
+                new_last_use = self._last_use_dates.get(iot_id, 0)
         records_cache, _ = self._cache_for(iot_id)
         if self._last_use_dates.get(iot_id) != new_last_use:
             # A new last-use is the litter box's own signal that a record exists,
@@ -1802,8 +1950,15 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
             # property set, so it belongs in the stamp: an unchanged answer
             # stays an unchanged state and is not re-pushed to Home Assistant.
             stamp_props = {**stamp_props, "liveScale": live}
+        if self._is_m9(iot_id):
+            stamp_props = {
+                **stamp_props,
+                "online": online,
+                "local_day": as_timestamp(start_of_local_day()),
+                "toiletEvent": self._m9_events.get(iot_id),
+            }
         self._mark_state_changed(iot_id, stamp_props, records)
-        return _build_device_snapshot(
+        snapshot = _build_device_snapshot(
             iot_id,
             device_name,
             devicedata,
@@ -1812,9 +1967,14 @@ class NeakasaCoordinator(DataUpdateCoordinator[NeakasaPayload]):
             category_key=category_key,
             product_key=meta.get("product_key", ""),
             label=meta.get("label", ""),
+            product_name=meta.get("product_name", ""),
             live=live,
             live_asked_at=live_asked_at,
         )
+        if snapshot.is_m9:
+            snapshot.online = online
+            snapshot.toilet_event = self._m9_events.get(iot_id, {})
+        return snapshot
 
     # ------------------------------------------------------------------
     # Reconnection helpers

@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Recipiente de ração foi limpo"
+            },
+            "stop_clean": {
+                "name": "Parar limpeza"
+            },
+            "stop_level": {
+                "name": "Parar nivelamento"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Tigela no lugar"
+            },
+            "m9_online": {
+                "name": "Conectado à nuvem"
+            },
+            "m9_occupied": {
+                "name": "Animal detectado"
+            },
+            "m9_bin_present": {
+                "name": "Cesto de lixo no lugar"
+            },
+            "m9_problem": {
+                "name": "Falha no dispositivo"
+            },
+            "m9_cleaning": {
+                "name": "Limpeza"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "Carregando",
                     "in_use": "Em uso"
                 }
+            },
+            "m9_status": {
+                "name": "Estado de operação",
+                "state": {
+                    "idle": "Em espera",
+                    "returning_home": "Voltando à posição inicial",
+                    "leveling": "Nivelando",
+                    "cleaning": "Limpeza",
+                    "emptying": "Esvaziando a areia",
+                    "cat_present": "Gato presente",
+                    "paused": "Pausado",
+                    "fault": "Falha",
+                    "weight_recovery": "Estabilização do peso",
+                    "animal_detected": "Animal detectado",
+                    "initializing": "Inicializando",
+                    "powered_off": "Desligado"
+                }
+            },
+            "m9_error": {
+                "name": "Erro atual",
+                "state": {
+                    "normal": "Sem erros",
+                    "motor_stalled": "Motor travado",
+                    "motor_pulse": "Perda do sinal de pulso do motor",
+                    "hall_sensor": "Falha no ímã ou no sensor de efeito Hall",
+                    "machine_scale": "Falha na balança do dispositivo",
+                    "bin_scale": "Falha na balança do cesto de lixo",
+                    "coprocessor": "Falha na comunicação com o coprocessador",
+                    "bin_overload": "Excesso de peso no cesto de lixo",
+                    "machine_overload": "Excesso de peso no dispositivo",
+                    "chamber_missing": "Compartimento de areia fora do lugar",
+                    "bin_missing": "Cesto de lixo fora do lugar",
+                    "relay": "Falha no relé",
+                    "provisioning": "Configuração inicial incompleta",
+                    "factory_setup": "Configuração de fábrica incompleta",
+                    "machine_calibration": "Erro de calibração do dispositivo",
+                    "machine_uncalibrated": "Calibração do dispositivo incompleta",
+                    "bin_uncalibrated": "Calibração do cesto de lixo incompleta",
+                    "bin_calibration": "Erro de calibração do cesto de lixo",
+                    "animal_detected": "Animal detectado"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Peso do dispositivo (valor bruto)"
+            },
+            "m9_bin_weight": {
+                "name": "Peso do cesto de lixo (valor bruto)"
+            },
+            "m9_carbon_days": {
+                "name": "Dias restantes do filtro de carvão"
+            },
+            "m9_clean_level": {
+                "name": "Intensidade da limpeza"
+            },
+            "m9_clean_time": {
+                "name": "Tempo de limpeza configurado (valor bruto)"
+            },
+            "m9_clean_strategy": {
+                "name": "Programação da limpeza",
+                "state": {
+                    "smart": "Inteligente",
+                    "periodic": "Periódica"
+                }
+            },
+            "m9_angle": {
+                "name": "Ângulo de nivelamento (valor bruto)"
+            },
+            "m9_infrared": {
+                "name": "Leitura do sensor infravermelho"
+            },
+            "m9_stool_weight": {
+                "name": "Último peso das fezes (valor bruto)"
+            },
+            "m9_last_clean": {
+                "name": "Última limpeza"
+            },
+            "m9_last_clean_duration": {
+                "name": "Duração da última limpeza"
+            },
+            "m9_last_visit_weight": {
+                "name": "Peso na última visita"
+            },
+            "m9_visits_today": {
+                "name": "Visitas de hoje"
+            },
+            "m9_visit_duration_today": {
+                "name": "Tempo na caixa de areia hoje"
+            },
+            "m9_average_weight_today": {
+                "name": "Peso médio nas visitas de hoje"
+            },
+            "m9_diagnostics": {
+                "name": "Diagnóstico do dispositivo"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "Não incomodar"
+            },
+            "toilet_reminder": {
+                "name": "Lembretes de visitas"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Tipo de tela de espera"
+            },
+            "cleaning_mode": {
+                "name": "Modo de limpeza",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automático",
+                    "kitten": "Filhote"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Mensagem personalizada na tela"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "O M9 não conseguiu confirmar se esta ação está disponível. Verifique a conexão, o compartimento de areia, o cesto de lixo e as configurações do dispositivo."
         }
     }
 }

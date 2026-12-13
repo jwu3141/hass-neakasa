@@ -24,7 +24,6 @@ class NeakasaWifiRssiSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity)
     _attr_translation_key = "wifi_rssi"
     _attr_native_unit_of_measurement = SIGNAL_STRENGTH_DECIBELS
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_entity_registry_enabled_default = False
     _attr_icon = "mdi:wifi"
     _attr_state_class = SensorStateClass.MEASUREMENT
 
@@ -39,6 +38,12 @@ class NeakasaWifiRssiSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity)
         self._iot_id = iot_id
         self.device_info = device_info
         self._attr_unique_id = f"{iot_id}-wifi_rssi"
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """Show this reading by default on the M9."""
+        snap = self._snap
+        return snap is not None and snap.is_m9
 
     @callback
     def _handle_coordinator_update(self) -> None:

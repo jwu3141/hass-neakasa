@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -62,17 +61,12 @@ class NeakasaDoNotDisturbSwitch(CoordinatorEntity[NeakasaCoordinator], SwitchEnt
         return self.coordinator.device_snapshot(self._iot_id)
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Return whether the machine says the window is active."""
         snap = self._snap
         if snap is None:
             return False
-        return bool(snap.dnd_active)
-
-    @property
-    def state(self) -> str:
-        """Return the current switch state."""
-        return STATE_ON if self.is_on else STATE_OFF
+        return snap.dnd_active if snap.is_m9 else bool(snap.dnd_active)
 
     async def async_turn_on(self, **kwargs: object) -> None:  # noqa: ARG002
         """Ask the machine to hold its do-not-disturb window."""

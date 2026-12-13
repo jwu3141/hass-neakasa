@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Food bin was cleaned"
+            },
+            "stop_clean": {
+                "name": "Stop cleaning"
+            },
+            "stop_level": {
+                "name": "Stop leveling"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Bowl in place"
+            },
+            "m9_online": {
+                "name": "Connected to cloud"
+            },
+            "m9_occupied": {
+                "name": "Animal detected"
+            },
+            "m9_bin_present": {
+                "name": "Waste bin in place"
+            },
+            "m9_problem": {
+                "name": "Device fault"
+            },
+            "m9_cleaning": {
+                "name": "Cleaning"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "Charging",
                     "in_use": "In use"
                 }
+            },
+            "m9_status": {
+                "name": "Operating mode",
+                "state": {
+                    "idle": "Idle",
+                    "returning_home": "Returning home",
+                    "leveling": "Leveling",
+                    "cleaning": "Cleaning",
+                    "emptying": "Emptying litter",
+                    "cat_present": "Cat present",
+                    "paused": "Paused",
+                    "fault": "Fault",
+                    "weight_recovery": "Weight recovery",
+                    "animal_detected": "Animal detected",
+                    "initializing": "Initializing",
+                    "powered_off": "Powered off"
+                }
+            },
+            "m9_error": {
+                "name": "Current error",
+                "state": {
+                    "normal": "No error",
+                    "motor_stalled": "Motor stalled",
+                    "motor_pulse": "Motor pulse lost",
+                    "hall_sensor": "Magnet or Hall sensor fault",
+                    "machine_scale": "Machine scale fault",
+                    "bin_scale": "Waste bin scale fault",
+                    "coprocessor": "Coprocessor communication fault",
+                    "bin_overload": "Waste bin overloaded",
+                    "machine_overload": "Machine overloaded",
+                    "chamber_missing": "Litter chamber out of position",
+                    "bin_missing": "Waste bin out of position",
+                    "relay": "Relay fault",
+                    "provisioning": "Provisioning incomplete",
+                    "factory_setup": "Factory setup incomplete",
+                    "machine_calibration": "Machine calibration fault",
+                    "machine_uncalibrated": "Machine calibration incomplete",
+                    "bin_uncalibrated": "Waste bin calibration incomplete",
+                    "bin_calibration": "Waste bin calibration fault",
+                    "animal_detected": "Animal detected"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Machine weight (raw)"
+            },
+            "m9_bin_weight": {
+                "name": "Waste bin weight (raw)"
+            },
+            "m9_carbon_days": {
+                "name": "Carbon filter days left"
+            },
+            "m9_clean_level": {
+                "name": "Cleaning intensity"
+            },
+            "m9_clean_time": {
+                "name": "Cleaning time setting (raw)"
+            },
+            "m9_clean_strategy": {
+                "name": "Cleaning schedule",
+                "state": {
+                    "smart": "Smart",
+                    "periodic": "Periodic"
+                }
+            },
+            "m9_angle": {
+                "name": "Leveling angle (raw)"
+            },
+            "m9_infrared": {
+                "name": "Infrared reading"
+            },
+            "m9_stool_weight": {
+                "name": "Last stool weight (raw)"
+            },
+            "m9_last_clean": {
+                "name": "Last clean"
+            },
+            "m9_last_clean_duration": {
+                "name": "Last clean duration"
+            },
+            "m9_last_visit_weight": {
+                "name": "Last visit weight"
+            },
+            "m9_visits_today": {
+                "name": "Visits today"
+            },
+            "m9_visit_duration_today": {
+                "name": "Time in litter box today"
+            },
+            "m9_average_weight_today": {
+                "name": "Average visit weight today"
+            },
+            "m9_diagnostics": {
+                "name": "Device diagnostics"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "Do not disturb"
+            },
+            "toilet_reminder": {
+                "name": "Visit reminders"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Standby display kind"
+            },
+            "cleaning_mode": {
+                "name": "Cleaning mode",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automatic",
+                    "kitten": "Kitten"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Standby display custom message"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "The M9 could not confirm this action is available. Check the connection, chamber, bin and device settings."
         }
     }
 }

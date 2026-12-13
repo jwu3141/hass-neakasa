@@ -627,6 +627,56 @@ async def test_get_device_properties() -> None:
     req.assert_awaited_once_with("1.0.4", "/thing/properties/get", {"iotId": "iot-001"})
 
 
+async def test_get_device_status() -> None:
+    """Keep the gateway's connection timestamp alongside its status code."""
+    api = _make_api()
+    status = {"time": 1_700_000_000_000, "status": 3}
+    with patch.object(api, "_iot_request", new=AsyncMock(return_value=status)) as req:
+        assert await api.get_device_status("iot-001") == status
+    req.assert_awaited_once_with("1.0.2", "/thing/status/get", {"iotId": "iot-001"})
+
+
+async def test_invalid_device_status() -> None:
+    api = _make_api()
+    with (
+        patch.object(api, "_iot_request", new=AsyncMock(return_value=None)),
+        pytest.raises(APIConnectionError, match="device status"),
+    ):
+        await api.get_device_status("iot-001")
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [],
+        [
+            {
+                "identifier": "toiletEvent",
+                "type": "info",
+                "time": 1_700_000_000_000,
+                "value": {"catWeight": 2300, "bbWeight": 42},
+            }
+        ],
+    ],
+)
+async def test_get_device_events(events: list[dict]) -> None:
+    """Preserve reported event values and accept a device with no reports."""
+    api = _make_api()
+    with patch.object(api, "_iot_request", new=AsyncMock(return_value=events)) as req:
+        assert await api.get_device_events("iot-001") == events
+    req.assert_awaited_once_with("1.0.2", "/thing/events/get", {"iotId": "iot-001"})
+
+
+@pytest.mark.parametrize("events", [{}, [None]])
+async def test_invalid_device_events(events: object) -> None:
+    api = _make_api()
+    with (
+        patch.object(api, "_iot_request", new=AsyncMock(return_value=events)),
+        pytest.raises(APIConnectionError, match="device events"),
+    ):
+        await api.get_device_events("iot-001")
+
+
 async def test_set_device_properties() -> None:
     api = _make_api()
     with patch.object(api, "_iot_request", new=AsyncMock()) as req:

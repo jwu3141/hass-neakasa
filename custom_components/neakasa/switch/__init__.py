@@ -25,6 +25,7 @@ from .do_not_disturb import NeakasaDoNotDisturbSwitch
 from .feed_keep_defaults import NeakasaFeedKeepDefaultsSwitch
 from .fresh_meal_manager import NeakasaFreshMealManagerSwitch
 from .silent_mode import NeakasaSilentModeSwitch
+from .toilet_reminder import NeakasaToiletReminderSwitch
 from .unstoppable_cycle import NeakasaUnstoppableCycleSwitch
 from .young_cat_mode import NeakasaYoungCatModeSwitch
 
@@ -49,11 +50,10 @@ async def async_setup_entry(
             _seen_iot_ids.add(iot_id)
             device_info = DeviceInfo(
                 name=snap.display_name,
-                model=snap.product_key or None,
+                model=snap.model,
                 manufacturer="Neakasa",
                 identifiers={(DOMAIN, iot_id)},
             )
-            # Riko gets the feeding switch only; cat devices keep their switches.
             if snap.category_key == "petFeeder":
                 entities.extend(
                     [
@@ -61,6 +61,17 @@ async def async_setup_entry(
                         NeakasaFreshMealManagerSwitch(coordinator, device_info, iot_id),
                         NeakasaDisplayStandbySwitch(coordinator, device_info, iot_id),
                         NeakasaDoNotDisturbSwitch(coordinator, device_info, iot_id),
+                    ]
+                )
+                continue
+            if snap.is_m9 is True:
+                entities.extend(
+                    [
+                        NeakasaChildLockSwitch(coordinator, device_info, iot_id),
+                        NeakasaAutoLevelSwitch(coordinator, device_info, iot_id),
+                        NeakasaSilentModeSwitch(coordinator, device_info, iot_id),
+                        NeakasaDoNotDisturbSwitch(coordinator, device_info, iot_id),
+                        NeakasaToiletReminderSwitch(coordinator, device_info, iot_id),
                     ]
                 )
                 continue

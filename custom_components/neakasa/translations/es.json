@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Contenedor de comida limpiado"
+            },
+            "stop_clean": {
+                "name": "Detener la limpieza"
+            },
+            "stop_level": {
+                "name": "Detener la nivelación"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Cuenco en su sitio"
+            },
+            "m9_online": {
+                "name": "Conectado a la nube"
+            },
+            "m9_occupied": {
+                "name": "Animal detectado"
+            },
+            "m9_bin_present": {
+                "name": "Contenedor de residuos en su sitio"
+            },
+            "m9_problem": {
+                "name": "Fallo del dispositivo"
+            },
+            "m9_cleaning": {
+                "name": "Limpieza"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "Cargando",
                     "in_use": "En uso"
                 }
+            },
+            "m9_status": {
+                "name": "Estado de funcionamiento",
+                "state": {
+                    "idle": "En reposo",
+                    "returning_home": "Volviendo a la posición inicial",
+                    "leveling": "Nivelación",
+                    "cleaning": "Limpieza",
+                    "emptying": "Vaciando la arena",
+                    "cat_present": "Gato presente",
+                    "paused": "En pausa",
+                    "fault": "Fallo",
+                    "weight_recovery": "Estabilización del peso",
+                    "animal_detected": "Animal detectado",
+                    "initializing": "Inicializando",
+                    "powered_off": "Apagado"
+                }
+            },
+            "m9_error": {
+                "name": "Error actual",
+                "state": {
+                    "normal": "Sin errores",
+                    "motor_stalled": "Motor bloqueado",
+                    "motor_pulse": "Pérdida de la señal de impulsos del motor",
+                    "hall_sensor": "Fallo del imán o del sensor Hall",
+                    "machine_scale": "Fallo de la báscula del dispositivo",
+                    "bin_scale": "Fallo de la báscula del contenedor de residuos",
+                    "coprocessor": "Fallo de comunicación con el coprocesador",
+                    "bin_overload": "Sobrecarga del contenedor de residuos",
+                    "machine_overload": "Sobrecarga del dispositivo",
+                    "chamber_missing": "Cámara de arena fuera de posición",
+                    "bin_missing": "Contenedor de residuos fuera de posición",
+                    "relay": "Fallo del relé",
+                    "provisioning": "Configuración inicial incompleta",
+                    "factory_setup": "Configuración de fábrica incompleta",
+                    "machine_calibration": "Error de calibración del dispositivo",
+                    "machine_uncalibrated": "Calibración del dispositivo incompleta",
+                    "bin_uncalibrated": "Calibración del contenedor de residuos incompleta",
+                    "bin_calibration": "Error de calibración del contenedor de residuos",
+                    "animal_detected": "Animal detectado"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Peso del dispositivo (valor bruto)"
+            },
+            "m9_bin_weight": {
+                "name": "Peso del contenedor de residuos (valor bruto)"
+            },
+            "m9_carbon_days": {
+                "name": "Días restantes del filtro de carbón"
+            },
+            "m9_clean_level": {
+                "name": "Intensidad de limpieza"
+            },
+            "m9_clean_time": {
+                "name": "Tiempo de limpieza configurado (valor bruto)"
+            },
+            "m9_clean_strategy": {
+                "name": "Programa de limpieza",
+                "state": {
+                    "smart": "Inteligente",
+                    "periodic": "Periódico"
+                }
+            },
+            "m9_angle": {
+                "name": "Ángulo de nivelación (valor bruto)"
+            },
+            "m9_infrared": {
+                "name": "Lectura del sensor infrarrojo"
+            },
+            "m9_stool_weight": {
+                "name": "Último peso de las heces (valor bruto)"
+            },
+            "m9_last_clean": {
+                "name": "Última limpieza"
+            },
+            "m9_last_clean_duration": {
+                "name": "Duración de la última limpieza"
+            },
+            "m9_last_visit_weight": {
+                "name": "Peso en la última visita"
+            },
+            "m9_visits_today": {
+                "name": "Visitas de hoy"
+            },
+            "m9_visit_duration_today": {
+                "name": "Tiempo en el arenero hoy"
+            },
+            "m9_average_weight_today": {
+                "name": "Peso medio en las visitas de hoy"
+            },
+            "m9_diagnostics": {
+                "name": "Diagnóstico del dispositivo"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "No molestar"
+            },
+            "toilet_reminder": {
+                "name": "Recordatorios de visitas"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Tipo de pantalla en reposo"
+            },
+            "cleaning_mode": {
+                "name": "Modo de limpieza",
+                "state": {
+                    "manual": "Manual",
+                    "automatic": "Automático",
+                    "kitten": "Gatito"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Mensaje personalizado en pantalla de reposo"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "El M9 no ha podido confirmar si esta acción está disponible. Comprueba la conexión, la cámara de arena, el contenedor de residuos y los ajustes del dispositivo."
         }
     }
 }

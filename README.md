@@ -34,6 +34,7 @@ This custom integration lets you control and monitor Neakasa devices from Home A
 
 | Device           | Type            | Support Level                   |
 |------------------|-----------------|---------------------------------|
+| **Neakasa M9**   | Cat Litter Box  | [Sensors and controls](#m9-cat-litter-box) |
 | **Neakasa M1**   | Cat Litter Box  | Full                            |
 | **Neakasa Riko** | Wet Meal Feeder | Full (read + write) – `v1.5.0`  |
 
@@ -158,6 +159,63 @@ If you installed a beta, some of this you already have.
 
 ---
 
+## M9 (Cat Litter Box)
+
+For this fork's M9 build, [install this fork through HACS](#installing-the-m9-build).
+Home Assistant discovers the box by its product name or product key. An account
+can contain M1, M9 and Riko devices together. The M9 has **40 entities** plus a
+weight sensor per named cat profile. Two more entities belong to the account.
+
+| Group | What appears on the M9 device |
+|---|---|
+| Activity | Cloud connection, operating mode, cleaning in progress, animal detected, device fault and current error |
+| Waste and litter | Bin present, bin full, machine and waste bin weights, infrared reading, leveling angle and remaining carbon filter days |
+| Visit history | Last visit time, duration and weight, today's count, total occupied time and average visit weight |
+| Cleaning history | Time and duration of the last completed cleaning cycle |
+| Schedule | Cleaning mode (manual, automatic or kitten), smart or periodic schedule, raw time setting and cleaning intensity |
+| Switches | Automatic leveling, child lock, silent mode, do not disturb and visit reminders |
+| Buttons | Start and stop cleaning, start and stop leveling |
+| Diagnostics | Device label, serial, firmware, hardware, Wi-Fi signal, reboot code and individual device properties |
+| Optional event | Last stool weight, when the cloud supplies a toilet event |
+
+**Clean** and **Level** are disabled by default. Enable them individually in the
+device's entity settings if needed. Only start a cycle while supervising a clear
+box. The integration checks the connection, idle mode, fault code, bin position
+and weight limits before requesting motion. The cloud can retain old values.
+Keep pets away during a cycle, especially in kitten mode. Stop buttons remain
+enabled. An accepted request alone cannot confirm motion. Check **Operating
+mode** and **Last clean**. Calibration, emptying all litter, factory operations
+and engineering thresholds have no write controls.
+
+### Understanding the readings
+
+* The M9 reports activity with `deviceServiceMode`. Both cat detection and
+  animal detection turn on **Animal detected**. The state is sampled, so short
+  visits can occur between polls. Visit counts come from completed history rows.
+* The cloud query covers the preceding seven days. History refreshes on a new
+  return to idle and after 30 minutes on the next poll. Today's figures use
+  Home Assistant's time zone. **Visits today** includes a `visits` attribute
+  with the latest 50 visits today, Unix start and end seconds, duration and kg.
+  **Last visit weight** works without registered cats.
+* The Singapore M9 returned 37 properties. **Device diagnostics** uses the
+  reboot reason code as its state. Its `properties` attribute includes 34 of
+  those fields, including cleaning and quiet hours, thresholds, scale factors
+  and firmware data. The `reported_at_ms` map gives individual Unix timestamps.
+  Network identifiers, provisioning and account data, and server addresses
+  are excluded. For example, adapt the entity ID in this template to your box.
+
+  ```jinja
+  {{ (state_attr('sensor.laundry_device_diagnostics', 'properties') or {}).get('DND_Mode') }}
+  ```
+
+* Raw weights, leveling angle and the cleaning time setting have no verified
+  units. Bin fullness, infrared and stool weight stay unknown until reported.
+  The M9 did not supply the M1 litter percentage. The integration never derives
+  stool weight from the scale difference or litter percentage from machine weight.
+* The Singapore cloud and recorded cleaning cycle were checked on firmware
+  `1.0.0-008`. Control payloads are covered by offline tests. The clean command
+  was previously verified on hardware, while other writes remain unverified.
+
 ## M1 (Cat Litter Box) Entities
 
 > The account-level **Cloud session status** and **Refresh data now** described above
@@ -207,32 +265,26 @@ If you installed a beta, some of this you already have.
 
 ## Installation
 
-### HACS (Recommended)
+### Installing the M9 build
 
-1. Open HACS → Integrations
-2. Click the three dots (top right) → **Custom repositories**
-3. Add repository: `https://github.com/tabascoz/hass-neakasa`
-4. Category: **Integration**
-5. Search for **Neakasa** and download it
-6. Restart Home Assistant
+1. In HACS, open the three-dot menu and select **Custom repositories**.
+2. Enter `https://github.com/jwu3141/hass-neakasa`, select **Integration** and click **Add**.
+3. Open **Neakasa (M1, M9 and Riko)** and select **Download**. Choose `main` if HACS asks for a version.
+4. Restart Home Assistant. Open **Settings → Devices & services** and add **Neakasa** if needed.
+5. Open your M9 device to see its entities. Set Home Assistant's time zone to match the box for daily totals.
 
-### Manual Installation (from release)
+This fork and the upstream integration share the `neakasa` domain. Back up an
+existing installation before switching and use only one copy at a time.
+Existing entries use the same domain and credentials.
 
-```bash
-cd config
-wget https://github.com/tabascoz/hass-neakasa/releases/latest/download/neakasa.zip
-mkdir -p custom_components/neakasa
-unzip neakasa.zip -d custom_components/neakasa
-rm neakasa.zip
-```
-
-Restart Home Assistant.
+For manual installation, copy the `custom_components/neakasa` folder from this
+checkout into your Home Assistant configuration directory, then restart.
 
 ### Installation from Git (for development)
 
 ```bash
 cd config
-git clone https://github.com/tabascoz/hass-neakasa.git
+git clone https://github.com/jwu3141/hass-neakasa.git
 mkdir -p custom_components
 ln -s ../hass-neakasa/custom_components/neakasa custom_components/neakasa
 ```

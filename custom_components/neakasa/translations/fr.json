@@ -85,6 +85,12 @@
             },
             "mark_food_bin_clean": {
                 "name": "Bac à nourriture nettoyé"
+            },
+            "stop_clean": {
+                "name": "Arrêter le nettoyage"
+            },
+            "stop_level": {
+                "name": "Arrêter le nivellement"
             }
         },
         "number": {
@@ -116,6 +122,21 @@
             },
             "bowl_in_place": {
                 "name": "Bol en place"
+            },
+            "m9_online": {
+                "name": "Connecté au cloud"
+            },
+            "m9_occupied": {
+                "name": "Animal détecté"
+            },
+            "m9_bin_present": {
+                "name": "Bac à déchets en place"
+            },
+            "m9_problem": {
+                "name": "Défaillance de l’appareil"
+            },
+            "m9_cleaning": {
+                "name": "Nettoyage"
             }
         },
         "sensor": {
@@ -249,6 +270,99 @@
                     "charging": "En charge",
                     "in_use": "En cours d'utilisation"
                 }
+            },
+            "m9_status": {
+                "name": "État de fonctionnement",
+                "state": {
+                    "idle": "Au repos",
+                    "returning_home": "Retour à la position initiale",
+                    "leveling": "Nivellement",
+                    "cleaning": "Nettoyage",
+                    "emptying": "Vidage de la litière",
+                    "cat_present": "Chat présent",
+                    "paused": "En pause",
+                    "fault": "Défaillance",
+                    "weight_recovery": "Stabilisation du poids",
+                    "animal_detected": "Animal détecté",
+                    "initializing": "Initialisation",
+                    "powered_off": "Hors tension"
+                }
+            },
+            "m9_error": {
+                "name": "Erreur en cours",
+                "state": {
+                    "normal": "Aucune erreur",
+                    "motor_stalled": "Moteur bloqué",
+                    "motor_pulse": "Perte du signal d’impulsion du moteur",
+                    "hall_sensor": "Défaut de l’aimant ou du capteur à effet Hall",
+                    "machine_scale": "Défaut de la balance de l’appareil",
+                    "bin_scale": "Défaut de la balance du bac à déchets",
+                    "coprocessor": "Erreur de communication avec le coprocesseur",
+                    "bin_overload": "Bac à déchets en surcharge",
+                    "machine_overload": "Appareil en surcharge",
+                    "chamber_missing": "Tambour à litière mal positionné",
+                    "bin_missing": "Bac à déchets mal positionné",
+                    "relay": "Défaut du relais",
+                    "provisioning": "Configuration initiale incomplète",
+                    "factory_setup": "Configuration d’usine incomplète",
+                    "machine_calibration": "Erreur d’étalonnage de l’appareil",
+                    "machine_uncalibrated": "Étalonnage de l’appareil incomplet",
+                    "bin_uncalibrated": "Étalonnage du bac à déchets incomplet",
+                    "bin_calibration": "Erreur d’étalonnage du bac à déchets",
+                    "animal_detected": "Animal détecté"
+                }
+            },
+            "m9_machine_weight": {
+                "name": "Poids de l’appareil (valeur brute)"
+            },
+            "m9_bin_weight": {
+                "name": "Poids du bac à déchets (valeur brute)"
+            },
+            "m9_carbon_days": {
+                "name": "Jours restants du filtre à charbon"
+            },
+            "m9_clean_level": {
+                "name": "Intensité de nettoyage"
+            },
+            "m9_clean_time": {
+                "name": "Réglage du temps de nettoyage (valeur brute)"
+            },
+            "m9_clean_strategy": {
+                "name": "Programme de nettoyage",
+                "state": {
+                    "smart": "Intelligent",
+                    "periodic": "Périodique"
+                }
+            },
+            "m9_angle": {
+                "name": "Angle de nivellement (valeur brute)"
+            },
+            "m9_infrared": {
+                "name": "Mesure du capteur infrarouge"
+            },
+            "m9_stool_weight": {
+                "name": "Dernier poids des selles (valeur brute)"
+            },
+            "m9_last_clean": {
+                "name": "Dernier nettoyage"
+            },
+            "m9_last_clean_duration": {
+                "name": "Durée du dernier nettoyage"
+            },
+            "m9_last_visit_weight": {
+                "name": "Poids lors de la dernière visite"
+            },
+            "m9_visits_today": {
+                "name": "Visites aujourd’hui"
+            },
+            "m9_visit_duration_today": {
+                "name": "Temps passé dans la litière aujourd’hui"
+            },
+            "m9_average_weight_today": {
+                "name": "Poids moyen lors des visites d’aujourd’hui"
+            },
+            "m9_diagnostics": {
+                "name": "Diagnostic de l’appareil"
             }
         },
         "switch": {
@@ -287,17 +401,33 @@
             },
             "do_not_disturb": {
                 "name": "Ne pas déranger"
+            },
+            "toilet_reminder": {
+                "name": "Rappels de visite"
             }
         },
         "select": {
             "display_standby_kind": {
                 "name": "Type d'affichage en veille"
+            },
+            "cleaning_mode": {
+                "name": "Mode de nettoyage",
+                "state": {
+                    "manual": "Manuel",
+                    "automatic": "Automatique",
+                    "kitten": "Chaton"
+                }
             }
         },
         "text": {
             "display_custom_message": {
                 "name": "Message personnalisé d'affichage en veille"
             }
+        }
+    },
+    "exceptions": {
+        "m9_unavailable": {
+            "message": "Le M9 n’a pas pu confirmer la disponibilité de cette action. Vérifiez la connexion, le tambour à litière, le bac à déchets et les réglages de l’appareil."
         }
     }
 }

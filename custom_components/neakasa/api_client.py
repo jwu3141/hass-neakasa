@@ -21,6 +21,8 @@ _LOGGER = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
+    from .data import JsonObject
+
 
 _EXPIRED_TOKEN_PHRASES: tuple[str, ...] = (
     "session",
@@ -123,6 +125,16 @@ class NeakasaApiClient:
         """Fetch device properties, translating errors."""
         async with _translate_errors():
             return await self._api.get_device_properties(iot_id)
+
+    async def get_device_status(self, iot_id: str) -> dict[str, int]:
+        """Fetch the device connection status, translating errors."""
+        async with _translate_errors():
+            return await self._api.get_device_status(iot_id)
+
+    async def get_device_events(self, iot_id: str) -> list[JsonObject]:
+        """Fetch the latest device events, translating errors."""
+        async with _translate_errors():
+            return await self._api.get_device_events(iot_id)
 
     async def set_device_properties(self, iot_id: str, items: dict[str, Any]) -> None:
         """Set device properties, translating errors."""

@@ -20,6 +20,8 @@ from .log_redact import device_label, redact_text
 if TYPE_CHECKING:
     from aiohttp import ClientSession
 
+    from .data import JsonObject
+
 
 # The IoT Gateway calls that change a device instead of reading it. A write is
 # rare, always caused by a user action, and it is the one call whose effect on
@@ -531,6 +533,28 @@ class NeakasaAPI:
             "/thing/properties/get",
             {"iotId": iot_id},
         )
+
+    async def get_device_status(self, iot_id: str) -> dict[str, int]:
+        """Read the current connection status and the time it last changed."""
+        status = await self._iot_request(
+            "1.0.2", "/thing/status/get", {"iotId": iot_id}
+        )
+        if not isinstance(status, dict):
+            raise APIConnectionError("Failed to read device status: expected an object")
+        return status
+
+    async def get_device_events(self, iot_id: str) -> list[JsonObject]:
+        """Read the latest report for each event the device has emitted."""
+        events = await self._iot_request(
+            "1.0.2", "/thing/events/get", {"iotId": iot_id}
+        )
+        if not isinstance(events, list) or not all(
+            isinstance(event, dict) for event in events
+        ):
+            raise APIConnectionError(
+                "Failed to read device events: expected a list of objects"
+            )
+        return events
 
     async def set_device_properties(self, iot_id: str, items: dict[str, Any]) -> None:
         """Write device properties via Aliyun IoT."""

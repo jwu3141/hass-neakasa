@@ -49,6 +49,29 @@ async def test_get_device_properties() -> None:
     api.get_device_properties.assert_awaited_once_with("iot")
 
 
+async def test_get_device_status() -> None:
+    client, api = _make_client()
+    status = {"status": 1, "time": 1_700_000_000_000}
+    api.get_device_status = AsyncMock(return_value=status)
+    assert await client.get_device_status("iot") == status
+    api.get_device_status.assert_awaited_once_with("iot")
+
+
+async def test_get_device_events() -> None:
+    client, api = _make_client()
+    api.get_device_events = AsyncMock(return_value=[])
+    assert await client.get_device_events("iot") == []
+    api.get_device_events.assert_awaited_once_with("iot")
+
+
+@pytest.mark.parametrize("method", ["get_device_status", "get_device_events"])
+async def test_device_reads_translate_errors(method: str) -> None:
+    client, api = _make_client()
+    setattr(api, method, AsyncMock(side_effect=APIConnectionError("network down")))
+    with pytest.raises(NeakasaApiClientCommunicationError):
+        await getattr(client, method)("iot")
+
+
 async def test_set_device_properties() -> None:
     client, api = _make_client()
     api.set_device_properties = AsyncMock()

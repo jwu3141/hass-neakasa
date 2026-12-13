@@ -20,6 +20,7 @@ class NeakasaCleanButton(CoordinatorEntity[NeakasaCoordinator], ButtonEntity):
 
     _attr_should_poll = False
     _attr_has_entity_name = True
+    _unique_id_suffix = "clean"
     _attr_translation_key = "clean"
 
     def __init__(
@@ -32,7 +33,7 @@ class NeakasaCleanButton(CoordinatorEntity[NeakasaCoordinator], ButtonEntity):
         super().__init__(coordinator)
         self._iot_id = iot_id
         self.device_info = device_info
-        self._attr_unique_id = f"{iot_id}-clean"
+        self._attr_unique_id = f"{iot_id}-{self._unique_id_suffix}"
 
     @callback
     def _handle_coordinator_update(self) -> None:

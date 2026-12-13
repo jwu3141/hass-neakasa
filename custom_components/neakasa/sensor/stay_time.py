@@ -23,7 +23,6 @@ class NeakasaStayTimeSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity)
     _attr_has_entity_name = True
     _attr_translation_key = "stay_time"
     _attr_native_unit_of_measurement = UnitOfTime.SECONDS
-    _attr_entity_registry_enabled_default = False
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
@@ -37,6 +36,12 @@ class NeakasaStayTimeSensor(CoordinatorEntity[NeakasaCoordinator], SensorEntity)
         self._iot_id = iot_id
         self.device_info = device_info
         self._attr_unique_id = f"{iot_id}-stay_time"
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """Show this reading by default on the M9."""
+        snap = self._snap
+        return snap is not None and snap.is_m9
 
     @callback
     def _handle_coordinator_update(self) -> None:

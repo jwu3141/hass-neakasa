@@ -1,7 +1,4 @@
 {
-  "name": "Neakasa",
-  "render_readme": true,
-  "country": "DE",
-  "zip_release": true,
-  "filename": "neakasa.zip"
+  "name": "Neakasa (M1, M9 and Riko)",
+  "render_readme": true
 }

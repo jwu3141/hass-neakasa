@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -56,17 +55,12 @@ class NeakasaSilentModeSwitch(CoordinatorEntity[NeakasaCoordinator], SwitchEntit
         return self.coordinator.device_snapshot(self._iot_id)
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         """Return whether silent mode is enabled."""
         snap = self._snap
         if snap is None:
             return False
         return snap.silent_mode
-
-    @property
-    def state(self) -> str:
-        """Return the current switch state."""
-        return STATE_ON if self.is_on else STATE_OFF
 
     async def async_turn_on(self, **kwargs: object) -> None:  # noqa: ARG002
         """Turn the switch on."""

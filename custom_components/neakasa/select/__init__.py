@@ -1,4 +1,4 @@
-"""Select platform for Neakasa (the feeder's display kind)."""
+"""Select platform for Neakasa."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from ..data import NeakasaConfigEntry
 
 from ..const import DOMAIN
+from .cleaning_mode import NeakasaCleaningModeSelect
 from .display_standby_kind import NeakasaDisplayStandbyKindSelect
 
 
@@ -36,17 +37,22 @@ async def async_setup_entry(
             if iot_id in _seen_iot_ids:
                 continue
             _seen_iot_ids.add(iot_id)
-            if snap.category_key != "petFeeder":
+            if snap.category_key != "petFeeder" and snap.is_m9 is not True:
                 continue
             device_info = DeviceInfo(
                 name=snap.display_name,
-                model=snap.product_key or None,
+                model=snap.model,
                 manufacturer="Neakasa",
                 identifiers={(DOMAIN, iot_id)},
             )
-            entities.append(
-                NeakasaDisplayStandbyKindSelect(coordinator, device_info, iot_id)
-            )
+            if snap.category_key == "petFeeder":
+                entities.append(
+                    NeakasaDisplayStandbyKindSelect(coordinator, device_info, iot_id)
+                )
+            else:
+                entities.append(
+                    NeakasaCleaningModeSelect(coordinator, device_info, iot_id)
+                )
         async_add_entities(entities)
 
     _discover()
